@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OcaqResept — Azərbaycan Mətbəxi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Rubik:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #C8860A;
+    --pomegranate: #9B2335;
+    --cream: #FAF6EE;
+    --charcoal: #1C1C1C;
+    --warm-gray: #8A7D6B;
+    --light-tan: #EDE5D0;
+    --smoke: #F2EDE3;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--cream); color:var(--charcoal); font-family:'Rubik',sans-serif; font-weight:300; overflow-x:hidden; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:16px 48px; background:rgba(250,246,238,0.94); backdrop-filter:blur(12px); border-bottom:1px solid rgba(200,134,10,0.15); }
+  .logo { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; color:var(--pomegranate); letter-spacing:0.04em; text-decoration:none; }
+  .logo span { color:var(--saffron); }
+  nav ul { list-style:none; display:flex; gap:28px; }
+  nav ul a { text-decoration:none; color:var(--warm-gray); font-size:12px; letter-spacing:0.08em; text-transform:uppercase; transition:color 0.2s; }
+  nav ul a:hover { color:var(--saffron); }
+
+  /* HERO */
+  .hero { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; padding-top:80px; position:relative; overflow:hidden; }
+  .hero-left { display:flex; flex-direction:column; justify-content:center; padding:80px 64px 80px 80px; }
+  .hero-tag { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--saffron); margin-bottom:24px; display:flex; align-items:center; gap:12px; }
+  .hero-tag::before { content:''; display:block; width:32px; height:1px; background:var(--saffron); }
+  .hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(48px,5vw,74px); font-weight:300; line-height:1.1; margin-bottom:28px; }
+  .hero h1 em { font-style:italic; color:var(--pomegranate); }
+  .hero p { font-size:15px; line-height:1.8; color:var(--warm-gray); max-width:420px; margin-bottom:48px; }
+  .hero-btns { display:flex; gap:16px; flex-wrap:wrap; }
+  .btn-primary { background:var(--pomegranate); color:white; padding:14px 32px; border:none; cursor:pointer; font-family:'Rubik',sans-serif; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.3s; text-decoration:none; display:inline-block; }
+  .btn-primary:hover { background:var(--saffron); transform:translateY(-2px); }
+  .btn-outline { background:transparent; color:var(--charcoal); padding:14px 32px; border:1px solid var(--charcoal); cursor:pointer; font-family:'Rubik',sans-serif; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; transition:all 0.3s; text-decoration:none; display:inline-block; }
+  .btn-outline:hover { border-color:var(--saffron); color:var(--saffron); }
+  .hero-right { position:relative; overflow:hidden; background:var(--light-tan); }
+  .hero-pattern { position:absolute; inset:0; background-image:radial-gradient(circle at 30% 50%,rgba(200,134,10,0.08) 0%,transparent 60%),radial-gradient(circle at 80% 20%,rgba(155,35,53,0.06) 0%,transparent 50%); }
+  .big-icon { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:200px; opacity:0.12; animation:float 6s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+  .floating-cards { position:absolute; inset:0; pointer-events:none; }
+  .fcard { position:absolute; background:white; padding:16px 20px; box-shadow:0 8px 32px rgba(0,0,0,0.08); font-size:13px; animation:floatCard 8s ease-in-out infinite; }
+  .fcard:nth-child(1){top:20%;left:10%;animation-delay:0s}
+  .fcard:nth-child(2){top:55%;right:8%;animation-delay:2s}
+  .fcard:nth-child(3){bottom:20%;left:15%;animation-delay:4s}
+  @keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .fcard-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--warm-gray);margin-bottom:4px}
+  .fcard-val{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--charcoal)}
+  .fcard-sub{font-size:11px;color:var(--saffron);margin-top:2px}
+
+  /* FILTER BAR */
+  .filter-bar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:0 48px 40px; max-width:1300px; margin:0 auto; }
+  .filter-btn { background:white; border:1px solid var(--light-tan); padding:8px 20px; font-family:'Rubik',sans-serif; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; color:var(--warm-gray); }
+  .filter-btn:hover,.filter-btn.active { background:var(--pomegranate); color:white; border-color:var(--pomegranate); }
+
+  /* SECTION */
+  .section-header { text-align:center; padding:80px 48px 40px; }
+  .section-tag { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--saffron); margin-bottom:16px; display:flex; align-items:center; justify-content:center; gap:12px; }
+  .section-tag::before,.section-tag::after { content:''; display:block; width:32px; height:1px; background:var(--saffron); }
+  .section-header h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(34px,4vw,54px); font-weight:300; line-height:1.2; }
+  .section-header h2 em { font-style:italic; color:var(--pomegranate); }
+
+  /* RECIPES GRID */
+  .recipes-section { padding:0 48px 80px; }
+  .recipes-grid { max-width:1250px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:28px; }
+  .recipe-card { background:white; cursor:pointer; overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,0.05); transition:all 0.3s; border:1px solid rgba(0,0,0,0.06); }
+  .recipe-card:hover { box-shadow:0 12px 48px rgba(0,0,0,0.1); transform:translateY(-4px); }
+  .recipe-img { height:190px; background:var(--light-tan); display:flex; align-items:center; justify-content:center; font-size:68px; position:relative; }
+  .recipe-category { position:absolute; top:12px; left:12px; background:var(--pomegranate); color:white; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px; }
+  .recipe-body { padding:22px; }
+  .recipe-body h3 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; margin-bottom:8px; }
+  .recipe-body p { font-size:13px; color:var(--warm-gray); line-height:1.6; margin-bottom:18px; }
+  .recipe-meta { display:flex; gap:16px; border-top:1px solid var(--smoke); padding-top:14px; align-items:center; }
+  .meta-item { display:flex; flex-direction:column; gap:3px; }
+  .meta-label { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--warm-gray); }
+  .meta-val { font-size:13px; font-weight:500; color:var(--charcoal); }
+  .calories-badge { margin-left:auto; background:var(--smoke); padding:6px 14px; display:flex; flex-direction:column; align-items:center; }
+  .calories-badge .cal-num { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--saffron); }
+  .calories-badge .cal-label { font-size:9px; text-transform:uppercase; letter-spacing:0.1em; color:var(--warm-gray); }
+
+  /* AI SECTION */
+  .ai-section { background:var(--charcoal); padding:80px 48px; position:relative; overflow:hidden; }
+  .ai-section::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 20% 50%,rgba(200,134,10,0.12) 0%,transparent 60%),radial-gradient(circle at 80% 50%,rgba(155,35,53,0.1) 0%,transparent 60%); }
+  .ai-inner { max-width:900px; margin:0 auto; position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+  .ai-left h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(34px,3.5vw,50px); font-weight:300; color:white; line-height:1.2; margin-bottom:20px; }
+  .ai-left h2 em { font-style:italic; color:var(--saffron); }
+  .ai-left p { color:rgba(255,255,255,0.55); font-size:14px; line-height:1.8; }
+  .ai-chat-box { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:28px; }
+  .chat-messages { margin-bottom:20px; display:flex; flex-direction:column; gap:14px; min-height:200px; max-height:300px; overflow-y:auto; }
+  .msg { padding:12px 16px; font-size:13px; line-height:1.6; max-width:92%; animation:fadeIn 0.4s ease; }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg-user { background:rgba(200,134,10,0.15); color:rgba(255,255,255,0.85); align-self:flex-end; border:1px solid rgba(200,134,10,0.3); }
+  .msg-ai { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.75); align-self:flex-start; border:1px solid rgba(255,255,255,0.08); }
+  .msg-ai .ai-label { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--saffron); margin-bottom:6px; }
+  .chat-input-row { display:flex; gap:10px; }
+  #aiInput { flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:white; padding:11px 16px; font-family:'Rubik',sans-serif; font-size:13px; border-radius:2px; outline:none; transition:border-color 0.2s; }
+  #aiInput::placeholder { color:rgba(255,255,255,0.3); }
+  #aiInput:focus { border-color:var(--saffron); }
+  #aiSend { background:var(--saffron); color:white; border:none; padding:11px 18px; cursor:pointer; font-size:16px; transition:all 0.2s; border-radius:2px; }
+  #aiSend:hover { background:var(--pomegranate); }
+  #aiSend:disabled { opacity:0.5; cursor:not-allowed; }
+  .typing-dots span { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--saffron); margin:0 2px; animation:dot 1.2s infinite; }
+  .typing-dots span:nth-child(2){animation-delay:0.2s} .typing-dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes dot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--cream); max-width:720px; width:100%; max-height:92vh; overflow-y:auto; animation:slideUp 0.3s ease; }
+  @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .modal-header { background:var(--charcoal); padding:36px 48px 28px; position:relative; }
+  .modal-close { position:absolute; top:16px; right:20px; background:none; border:none; color:rgba(255,255,255,0.5); font-size:22px; cursor:pointer; transition:color 0.2s; }
+  .modal-close:hover { color:white; }
+  .modal-emoji { font-size:44px; margin-bottom:14px; }
+  .modal-header h2 { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:300; color:white; margin-bottom:6px; }
+  .modal-header p { color:rgba(255,255,255,0.5); font-size:13px; }
+  .modal-body { padding:36px 48px; }
+  .modal-stats { display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap; }
+  .stat-box { flex:1; min-width:70px; background:white; border:1px solid var(--light-tan); padding:14px; text-align:center; }
+  .stat-num { font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--saffron); }
+  .stat-lbl { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--warm-gray); margin-top:2px; }
+  .serving-control { background:var(--smoke); padding:18px 22px; display:flex; align-items:center; gap:20px; margin-bottom:28px; }
+  .serving-control label { font-size:12px; color:var(--warm-gray); text-transform:uppercase; letter-spacing:0.08em; }
+  .serving-btn { background:white; border:1px solid var(--light-tan); width:32px; height:32px; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+  .serving-btn:hover { background:var(--saffron); color:white; border-color:var(--saffron); }
+  #servingCount { font-family:'Cormorant Garamond',serif; font-size:28px; min-width:32px; text-align:center; }
+  .serving-note { font-size:12px; color:var(--saffron); margin-left:8px; }
+  .modal-section-title { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--charcoal); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--light-tan); }
+  .ingredients-list { list-style:none; margin-bottom:28px; }
+  .ingredients-list li { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px dashed var(--light-tan); font-size:14px; }
+  .ingredients-list li::before { content:''; display:block; width:6px; height:6px; border-radius:50%; background:var(--saffron); flex-shrink:0; margin-top:6px; }
+  .ing-name { flex:1; }
+  .ing-amount { font-weight:500; color:var(--pomegranate); white-space:nowrap; }
+  .steps-list { list-style:none; margin-bottom:28px; }
+  .steps-list li { display:flex; gap:20px; margin-bottom:20px; align-items:flex-start; }
+  .step-num { font-family:'Cormorant Garamond',serif; font-size:32px; color:var(--light-tan); font-weight:600; line-height:1; flex-shrink:0; min-width:36px; }
+  .step-text { font-size:14px; line-height:1.7; padding-top:4px; }
+
+  /* FOOTER */
+  footer { background:var(--charcoal); color:rgba(255,255,255,0.4); text-align:center; padding:48px; font-size:13px; }
+  .footer-logo { font-family:'Cormorant Garamond',serif; font-size:30px; color:white; margin-bottom:12px; }
+  .footer-logo span { color:var(--saffron); }
+
+  @media(max-width:768px){
+    nav{padding:14px 20px} nav ul{display:none}
+    .hero{grid-template-columns:1fr}
+    .hero-left{padding:40px 24px}
+    .hero-right{height:260px}
+    .ai-inner{grid-template-columns:1fr}
+    .ai-section,.recipes-section{padding-left:20px;padding-right:20px}
+    .section-header{padding:60px 20px 36px}
+    .filter-bar{padding:0 20px 32px}
+    .modal-header,.modal-body{padding:28px 20px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Ocaq<span>Resept</span></a>
+  <ul>
+    <li><a href="#recipes">Reseptlər</a></li>
+    <li><a href="#ai">AI Aşpaz</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Azərbaycan Mətbəxi</div>
+    <h1>Ata ocağının <em>dadını</em> yenidən kəşf et</h1>
+    <p>Ənənəvi Azərbaycan reseptləri, dəqiq kalori hesablaması və süni intellekt aşpazınız — hamısı bir yerdə.</p>
+    <div class="hero-btns">
+      <a href="#recipes" class="btn-primary">Reseptlərə bax</a>
+      <a href="#ai" class="btn-outline">AI Aşpaz</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-pattern"></div>
+    <div class="big-icon">🫕</div>
+    <div class="floating-cards">
+      <div class="fcard"><div class="fcard-label">Plov</div><div class="fcard-val">387 kkal</div><div class="fcard-sub">1 porsiya</div></div>
+      <div class="fcard"><div class="fcard-label">Resept sayı</div><div class="fcard-val">35+</div><div class="fcard-sub">Milli yeməklər</div></div>
+      <div class="fcard"><div class="fcard-label">Şirniyyat</div><div class="fcard-val">15+</div><div class="fcard-sub">Növ</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- RECIPES -->
+<section id="recipes">
+  <div class="section-header">
+    <div class="section-tag">Milli Reseptlər</div>
+    <h2>Nənəmizin <em>sirlərini</em> özündə saxlayan dadlar</h2>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="recipes-section">
+    <div class="recipes-grid" id="recipeGrid"></div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="ai-section" id="ai">
+  <div class="ai-inner">
+    <div class="ai-left">
+      <h2>Süni intellekt <em>aşpazınız</em> hazır</h2>
+      <p>Soyuducunuzda nə var? Soruşun — bir neçə saniyə içində Azərbaycan mətbəxinə uyğun resept və kalori məlumatı hazırlayaq.</p>
+    </div>
+    <div class="ai-chat-box">
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg msg-ai">
+          <div class="ai-label">🤖 OcaqResept AI</div>
+          Salam! Mən sizin şəxsi aşpazınızam. Soruşun: "Evdə toyuq var, nə bişirə bilərəm?" və ya "Plov neçə kaloridir?" 🍽️
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="aiInput" placeholder="Sual yazın..." />
+        <button id="aiSend">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+      <div class="modal-emoji" id="modalEmoji"></div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-stats" id="modalStats"></div>
+      <div class="serving-control">
+        <label>Porsiya:</label>
+        <button class="serving-btn" id="servingMinus">−</button>
+        <span id="servingCount">4</span>
+        <button class="serving-btn" id="servingPlus">+</button>
+        <span class="serving-note" id="servingNote"></span>
+      </div>
+      <div class="modal-section-title">Lazım olan məhsullar</div>
+      <ul class="ingredients-list" id="modalIngredients"></ul>
+      <div class="modal-section-title">Hazırlanma üsulu</div>
+      <ol class="steps-list" id="modalSteps"></ol>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Ocaq<span>Resept</span></div>
+  <p>Azərbaycan mətbəxinin rəqəmsal evi · 2025</p>
+</footer>
+
+<script>
+// ── DATA ──
+// Each ingredient: { name, amount (for base servings), unit }
+const RECIPES = [
+  // ═══ ƏSAS YEMƏKLƏR ═══
+  {
+    emoji:"🍚", name:"Azərbaycan Plovu", category:"Əsas yemək",
+    desc:"Zəfəranlı, kərəli, qazmaqla bişirilən klassik Azərbaycan plovu.",
+    time:"60 dəq", difficulty:"Orta", servings:4, calories:387, protein:12, fat:14, carbs:58,
+    ingredients:[
+      {name:"Uzun dənli düyü", amount:400, unit:"q"},
+      {name:"Quzu əti (kubik)", amount:500, unit:"q"},
+      {name:"Soğan", amount:1, unit:"ədəd"},
+      {name:"Kərə yağı", amount:100, unit:"q"},
+      {name:"Zəfəran (isti suda)", amount:0.5, unit:"çay qaşığı"},
+      {name:"Yumurta (qazmaq üçün)", amount:1, unit:"ədəd"},
+      {name:"Duz, qara istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Düyünü 30 dəq isladın, yuyun.","Bol duzlu suda düyünü yarımbişmiş qaynadın (8 dəq), süzün.","Tencərəni yağlayın, yumurtalı qazmaq düzün.","Əti soğanla qızarın.","Düyünü tök, üzərinə ət həşimini yay.","Zəfəranlı suyu tök, qapağı örtüb ən alçaq atəşdə 30 dəq buxarlandır."]
+  },
+  {
+    emoji:"🥗", name:"Kələm Dolması", category:"Dolma",
+    desc:"Turş kələm yarpağında sarılmış ətli-düyülü nəfis dolma.",
+    time:"90 dəq", difficulty:"Çətin", servings:6, calories:218, protein:18, fat:9, carbs:16,
+    ingredients:[
+      {name:"Duzlu kələm yarpağı", amount:24, unit:"ədəd"},
+      {name:"Mal əti qıyması", amount:500, unit:"q"},
+      {name:"Düyü", amount:60, unit:"q"},
+      {name:"Soğan (xırda)", amount:2, unit:"ədəd"},
+      {name:"Nərgiz otu", amount:0.5, unit:"dəstə"},
+      {name:"Duz, istiot, keşniş", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Qıymaya düyü, soğan, göyərti, ədviyyat qatıb yoğurun.","Yarpaqların ortasına hədə qoyub sarın.","Qazanın dibinə kələm yarpaqları döşəyin, dolmaları düzün.","Üzərinə bulyon əlavə edin.","Alçaq atəşdə 50 dəq bişirin, qatıqla verin."]
+  },
+  {
+    emoji:"🥣", name:"Piti Şorbası", category:"Şorba",
+    desc:"Saxsı qabda bişirilən nəfis Şəki piti xörəyi.",
+    time:"180 dəq", difficulty:"Çətin", servings:4, calories:310, protein:22, fat:18, carbs:14,
+    ingredients:[
+      {name:"Quzu əti (sümüklü)", amount:600, unit:"q"},
+      {name:"Noxud (isladılmış)", amount:200, unit:"q"},
+      {name:"Alça (turş)", amount:4, unit:"ədəd"},
+      {name:"Pomidor", amount:2, unit:"ədəd"},
+      {name:"Soğan", amount:1, unit:"ədəd"},
+      {name:"Zəfəran, duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Saxsı qabları yağlayın.","Hər qaba noxud, ət, soğan, alça bölüşdürün.","Zəfəranlı su tökün, ədviyyat əlavə edin.","180°C-də 2.5-3 saat bişirin.","Saxsı qabda süfrəyə verin, çörəklə."]
+  },
+  {
+    emoji:"🥩", name:"Lülə Kabab", category:"Kabab",
+    desc:"Soğanlı, ədviyyəli, közün üstündə bişirilmiş klassik lülə.",
+    time:"40 dəq", difficulty:"Orta", servings:4, calories:295, protein:28, fat:19, carbs:4,
+    ingredients:[
+      {name:"Yağlı qıyma (mal+quzu)", amount:700, unit:"q"},
+      {name:"Soğan (rendlənmiş)", amount:2, unit:"ədəd"},
+      {name:"Keşniş", amount:0.5, unit:"dəstə"},
+      {name:"Duz, qara istiot, zira", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Qıymaya soğan, ədviyyat, keşniş əlavə edin.","10 dəq yoğurun, soyuducuda 20 dəq dincəldin.","Şişlərə sarıyın, möhkəm basın.","İsti közün üzərində 10-12 dəq çevirmə ilə bişirin.","Yarpaq soğan, pomidor ilə verin."]
+  },
+  {
+    emoji:"🧆", name:"Küftə Bozbash", category:"Şorba",
+    desc:"İçinə yumurta gizlədilmiş iri ət küftəsi ilə hazırlanan milli şorba.",
+    time:"75 dəq", difficulty:"Orta", servings:5, calories:340, protein:25, fat:16, carbs:22,
+    ingredients:[
+      {name:"Qıyma", amount:500, unit:"q"},
+      {name:"Düyü", amount:75, unit:"q"},
+      {name:"Bişmiş yumurta (küftə üçün)", amount:1, unit:"ədəd"},
+      {name:"Noxud", amount:200, unit:"q"},
+      {name:"Kartof", amount:3, unit:"ədəd"},
+      {name:"Soğan, pomidor, ədviyyat", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Qıymaya düyü, ədviyyat əlavə edib yoğurun.","Xəmirdən top düzəldin, içinə bütöv yumurta gizlədin.","Qaynayan bulyona küftəni ehtiyatla salın.","Noxud, kartof əlavə edin.","30 dəq bişirin, göyərti tök."]
+  },
+  {
+    emoji:"🍲", name:"Qaralı Plov (Fisincan)", category:"Əsas yemək",
+    desc:"Ceviz sousu və nar şirəsi ilə bişirilən Azərbaycanın qədimdən gələn plovu.",
+    time:"90 dəq", difficulty:"Çətin", servings:6, calories:420, protein:20, fat:22, carbs:44,
+    ingredients:[
+      {name:"Düyü", amount:480, unit:"q"},
+      {name:"Toyuq (tikələrə bölünmüş)", amount:800, unit:"q"},
+      {name:"Üyüdülmüş ceviz", amount:300, unit:"q"},
+      {name:"Nar dənəsi və ya narşərab", amount:200, unit:"ml"},
+      {name:"Kərə yağı", amount:80, unit:"q"},
+      {name:"Şəkər, duz, zəfəran", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Düyünü isladın, yarımbişirin, süzün.","Cevizi tavada qızdırın, nar şirəsi əlavə edin, 10 dəq bişirin.","Toyuğu qızarın, ceviz sousuna qatın.","Düyünün yarısını tencərəyə, üzərinə fısıncan həşimini, qalan düyünü tökün.","Zəfəranlı yağ tökün, qapaq örtüb 35 dəq buxarlandırın."]
+  },
+  {
+    emoji:"🫕", name:"Dovğa", category:"Şorba",
+    desc:"Qatıq əsasında hazırlanan, göyərtili, yay üçün ideal milli şorba.",
+    time:"30 dəq", difficulty:"Asan", servings:4, calories:145, protein:8, fat:6, carbs:16,
+    ingredients:[
+      {name:"Qatıq", amount:800, unit:"q"},
+      {name:"Düyü", amount:80, unit:"q"},
+      {name:"Noxud (bişmiş)", amount:100, unit:"q"},
+      {name:"Keşniş, nərgiz, ispanaq", amount:1, unit:"dəstə"},
+      {name:"Yumurta", amount:1, unit:"ədəd"},
+      {name:"Duz", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Qatığı yumurta ilə çalın, bir qaba tökün.","Düyü ayrıca qaynadın, süzün.","Qatıqlı qarışığı orta atəşdə daim qarışdıraraq qızdırın (7-8 dəq).","Düyü, noxud əlavə edin.","Göyərtiləri tökün, 5 dəq bişirin. İlıq və ya soyuq verin."]
+  },
+  {
+    emoji:"🌯", name:"Qutab (Ətli)", category:"Xəmir",
+    desc:"İncə xəmirdən sacda bişirilən ətli qutab — Azərbaycanın ən sevimli qəlyanaltısı.",
+    time:"50 dəq", difficulty:"Orta", servings:4, calories:280, protein:16, fat:12, carbs:30,
+    ingredients:[
+      {name:"Un", amount:300, unit:"q"},
+      {name:"İsti su", amount:150, unit:"ml"},
+      {name:"Mal əti qıyması", amount:350, unit:"q"},
+      {name:"Soğan (xırda)", amount:2, unit:"ədəd"},
+      {name:"Kərə yağı (üzərinə)", amount:40, unit:"q"},
+      {name:"Duz, istiot, sumaq", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Un, su, duzdan yumşaq xəmir yoğurun, 20 dəq dincəldin.","Qıymaya soğan, ədviyyat qatın.","Xəmiri çox nazik açın, dairə kəsin.","Yarısına içlik qoyun, bağlayın, kənarları möhkəm sıxın.","Sacda (quru tava) hər tərəfi 2-3 dəq bişirin.","Üzərinə yağ sürtün, sumaqla verin."]
+  },
+  {
+    emoji:"🫔", name:"Xəngəl", category:"Xəmir",
+    desc:"Böyük xəmir yarpaqları üzərinə qatıq-sarımsaq sousu ilə verilən ev yemeyi.",
+    time:"60 dəq", difficulty:"Orta", servings:4, calories:390, protein:18, fat:14, carbs:52,
+    ingredients:[
+      {name:"Un", amount:400, unit:"q"},
+      {name:"Yumurta", amount:2, unit:"ədəd"},
+      {name:"Su", amount:120, unit:"ml"},
+      {name:"Qoyun əti (bişmiş, tikə)", amount:400, unit:"q"},
+      {name:"Qatıq", amount:300, unit:"q"},
+      {name:"Sarımsaq", amount:3, unit:"diş"},
+      {name:"Kərə yağı", amount:60, unit:"q"},
+      {name:"Duz", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Un, yumurta, su, duzdan möhkəm xəmir yoğurun.","Xəmiri qalın açın (3 mm), böyük kvadratlara kəsin.","Bol suda bişirin, süzün.","Qatığa əzilmiş sarımsaq, duz qatın.","Xəngəlləri qaba düzün, üzərinə ət, qatıq, əridilmiş yağ tökün."]
+  },
+  {
+    emoji:"🥟", name:"Düşbərə", category:"Xəmir",
+    desc:"Kiçik xəmir kəsəsi içində ətli — bulyon ilə verilən milli xörək.",
+    time:"90 dəq", difficulty:"Çətin", servings:4, calories:320, protein:20, fat:11, carbs:38,
+    ingredients:[
+      {name:"Un", amount:350, unit:"q"},
+      {name:"Yumurta", amount:1, unit:"ədəd"},
+      {name:"Su (xəmir üçün)", amount:100, unit:"ml"},
+      {name:"Qıyma (incə)", amount:300, unit:"q"},
+      {name:"Soğan (rendlənmiş)", amount:1, unit:"ədəd"},
+      {name:"Ət bulyonu", amount:1200, unit:"ml"},
+      {name:"Sirkə, sarımsaq (verilişdə)", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Xəmir yoğurun, 20 dəq dincəldin.","Qıymaya soğan, duz, istiot qatın.","Xəmiri çox nazik açın (1 mm), kiçik dairələr kəsin.","Hər dairənin ortasına az içlik qoyun, üçbucaq bağlayın, uclarını birləşdirin.","Qaynar bulyonda 5-6 dəq bişirin.","Sirkə, sarımsaqla verin."]
+  },
+  {
+    emoji:"🫓", name:"Balıqlı Qutab", category:"Xəmir",
+    desc:"Kütüm balığı ilə hazırlanan, Xəzər ləzzəti daşıyan xüsusi qutab növü.",
+    time:"55 dəq", difficulty:"Orta", servings:4, calories:245, protein:20, fat:10, carbs:22,
+    ingredients:[
+      {name:"Un", amount:300, unit:"q"},
+      {name:"İsti su", amount:140, unit:"ml"},
+      {name:"Balıq filesi (qıyma)", amount:350, unit:"q"},
+      {name:"Soğan", amount:2, unit:"ədəd"},
+      {name:"Keşniş, şüyüd", amount:0.5, unit:"dəstə"},
+      {name:"Limon suyu, duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Un, su, duzdan xəmir yoğurun.","Balıq fileni xırda doğrayın, soğan, göyərti, limon suyuyla qarışdırın.","Xəmiri nazik açın, dairələr kəsin.","İçlik qoyun, bağlayın, sacda bişirin.","Kərə yağı ilə verin."]
+  },
+  {
+    emoji:"🍖", name:"Tava Kabab", category:"Kabab",
+    desc:"Tavada hazırlanan ətli-soğanlı şəhər kababı, pomidor souslu.",
+    time:"45 dəq", difficulty:"Asan", servings:4, calories:320, protein:30, fat:18, carbs:8,
+    ingredients:[
+      {name:"Dana əti (lopa)", amount:600, unit:"q"},
+      {name:"Soğan (halqa)", amount:3, unit:"ədəd"},
+      {name:"Pomidor", amount:3, unit:"ədəd"},
+      {name:"Sarımsaq", amount:4, unit:"diş"},
+      {name:"Zeytun yağı", amount:40, unit:"ml"},
+      {name:"Duz, istiot, kəklikotu", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Əti dilimləyib döyün, ədviyyatla ovuşdurun.","Tavada zeytun yağında hər tərəfini qızarın.","Soğan halqaları əlavə edin, şəffaflanana kimi qızarın.","Pomidor, sarımsaq əlavə edib 15 dəq bişirin.","Düyü və ya çörəklə verin."]
+  },
+  {
+    emoji:"🐟", name:"Ləvəngi (Balıqlı)", category:"Əsas yemək",
+    desc:"Ceviz-soğan dolğusu ilə bişirilmiş kütüm — Xəzər mətbəxinin şahı.",
+    time:"80 dəq", difficulty:"Çətin", servings:4, calories:355, protein:32, fat:20, carbs:12,
+    ingredients:[
+      {name:"Kütüm balığı (tam)", amount:1200, unit:"q"},
+      {name:"Soğan (xırda)", amount:4, unit:"ədəd"},
+      {name:"Üyüdülmüş ceviz", amount:150, unit:"q"},
+      {name:"Narşərab", amount:60, unit:"ml"},
+      {name:"Kişmiş", amount:50, unit:"q"},
+      {name:"Kərə yağı, duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Balığı yuyun, qurudun, içini duzlayın.","Soğanı yağda qızarın, ceviz, kişmiş, narşərab əlavə edin, 5 dəq bişirin.","Həşimi balığın içinə doldurun.","200°C sobalı fırında 35-40 dəq bişirin.","Narşərab ilə süfrəyə verin."]
+  },
+  {
+    emoji:"🫘", name:"Bozbaş (Qarabağ)", category:"Şorba",
+    desc:"Noxudlu, kartoflu, qoyun əti əsaslı Qarabağ bozbaşı.",
+    time:"90 dəq", difficulty:"Orta", servings:5, calories:290, protein:22, fat:14, carbs:20,
+    ingredients:[
+      {name:"Qoyun əti (tikə)", amount:600, unit:"q"},
+      {name:"Noxud (isladılmış)", amount:200, unit:"q"},
+      {name:"Kartof", amount:4, unit:"ədəd"},
+      {name:"Pomidor", amount:2, unit:"ədəd"},
+      {name:"Soğan", amount:2, unit:"ədəd"},
+      {name:"Turşalıq (alça/limon)", amount:1, unit:"dadına görə"},
+      {name:"Zəfəran, duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Əti suda 40 dəq qaynadın, köpüyünü alın.","Noxud, soğan əlavə edin, 20 dəq bişirin.","Kartof, pomidor əlavə edin.","Ədviyyatları, alçanı əlavə edin.","Alçaq atəşdə 20 dəq daha bişirin."]
+  },
+  {
+    emoji:"🌿", name:"Kükü (Göyərti)", category:"Əsas yemək",
+    desc:"Yumurta ilə bişirilən zəngin göyərtili Azərbaycan kükusu.",
+    time:"30 dəq", difficulty:"Asan", servings:4, calories:195, protein:12, fat:14, carbs:6,
+    ingredients:[
+      {name:"Yumurta", amount:6, unit:"ədəd"},
+      {name:"Cır yonca (şüyüd, keşniş, reyhan)", amount:2, unit:"dəstə"},
+      {name:"Soğan (xırda)", amount:1, unit:"ədəd"},
+      {name:"Kərə yağı", amount:50, unit:"q"},
+      {name:"Duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Göyərtiləri xırda doğrayın.","Yumurtaları çalın, duz, istiot, göyərti, soğan əlavə edin.","Yağlı tavada orta atəşdə bir tərəfini bişirin (5-6 dəq).","Çevirin, digər tərəfini bişirin.","Qatıq ilə verin."]
+  },
+  {
+    emoji:"🧅", name:"Qovurma", category:"Əsas yemək",
+    desc:"Yağda qovurulmuş, saxsıda saxlanan Azərbaycanın qış ruzisi.",
+    time:"60 dəq", difficulty:"Orta", servings:6, calories:375, protein:28, fat:26, carbs:4,
+    ingredients:[
+      {name:"Qoyun əti (tikə)", amount:800, unit:"q"},
+      {name:"Qoyun quyruq yağı", amount:150, unit:"q"},
+      {name:"Duz", amount:2, unit:"xörək qaşığı"},
+      {name:"Qara istiot, dəfnə", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Əti tikələrə bölün, qurudun.","Qazanda quyruq yağını əridin.","Əti yağda hər tərəfindən qızarın (20-25 dəq).","Duz, ədviyyat əlavə edin.","Saxsı qaba töküb üzərinə əridilmiş yağ tökün. Soyuducuda saxlayın."]
+  },
+  {
+    emoji:"🫗", name:"Əcəb-Sandal", category:"Əsas yemək",
+    desc:"Tərəvəzli, soğanlı, ətli güveç — tencərədə öz suyunda bişən yemək.",
+    time:"70 dəq", difficulty:"Asan", servings:4, calories:265, protein:20, fat:14, carbs:18,
+    ingredients:[
+      {name:"Dana əti (tikə)", amount:500, unit:"q"},
+      {name:"Badımcan", amount:2, unit:"ədəd"},
+      {name:"Pomidor", amount:3, unit:"ədəd"},
+      {name:"Bibər", amount:2, unit:"ədəd"},
+      {name:"Soğan", amount:2, unit:"ədəd"},
+      {name:"Sarımsaq", amount:4, unit:"diş"},
+      {name:"Zeytun yağı, duz, ədviyyat", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Bütün tərəvəzləri iri doğrayın.","Tencərəyə əvvəlcə ət, sonra qat-qat tərəvəz düzün.","Üzərinə yağ, duz, ədviyyat əlavə edin.","Qapağını örtün, alçaq atəşdə 60 dəq öz suyunda bişirin.","Çörəklə verin."]
+  },
+  {
+    emoji:"🍗", name:"Toyuq Levengi", category:"Əsas yemək",
+    desc:"Cevizli-narşərablı həşimlə doldurulmuş, fırında bişirilmiş toyuq.",
+    time:"90 dəq", difficulty:"Orta", servings:5, calories:390, protein:35, fat:22, carbs:14,
+    ingredients:[
+      {name:"Toyuq (tam)", amount:1500, unit:"q"},
+      {name:"Üyüdülmüş ceviz", amount:200, unit:"q"},
+      {name:"Narşərab", amount:80, unit:"ml"},
+      {name:"Soğan (qızardılmış)", amount:2, unit:"ədəd"},
+      {name:"Kişmiş", amount:60, unit:"q"},
+      {name:"Duz, istiot, kəklikotu", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Toyuğu yuyun, qurudun, duzlayın.","Soğanı yağda qızarın, ceviz, kişmiş, narşərab əlavə edin.","Həşimi toyuğun içinə doldurun, deşiyi bağlayın.","180°C-də 60-70 dəq bişirin, aralarla yağ sürtün.","Paylaşdırıb narşərabla verin."]
+  },
+  {
+    emoji:"🫙", name:"Səbzi Plov", category:"Əsas yemək",
+    desc:"Göyərtili, bahar ədviyyəli, xüsusilə Novruz süfrəsinin bəzəyi.",
+    time:"75 dəq", difficulty:"Orta", servings:4, calories:365, protein:10, fat:12, carbs:58,
+    ingredients:[
+      {name:"Düyü", amount:400, unit:"q"},
+      {name:"Cır yonca (keşniş, şüyüd, soğan yaşılı)", amount:2, unit:"dəstə"},
+      {name:"Kərə yağı", amount:90, unit:"q"},
+      {name:"Zəfəran", amount:0.5, unit:"çay qaşığı"},
+      {name:"Yumurta (qazmaq üçün)", amount:1, unit:"ədəd"},
+      {name:"Duz", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Düyünü isladın, yarımbişirin, süzün.","Göyərtiləri xırda doğrayın.","Qazmağı hazırlayın, tencərənin dibinə düzün.","Düyü ilə göyərtini qat-qat düzün.","Zəfəranlı yağ tökün, buxarlandırın."]
+  },
+  {
+    emoji:"🐑", name:"Basturmalı Yumurta", category:"Qəlyanaltı",
+    desc:"Basturma ilə bişirilmiş yumurta — sürətli Azərbaycan səhər yeməyi.",
+    time:"15 dəq", difficulty:"Asan", servings:2, calories:290, protein:22, fat:20, carbs:2,
+    ingredients:[
+      {name:"Yumurta", amount:4, unit:"ədəd"},
+      {name:"Basturma (dilim)", amount:100, unit:"q"},
+      {name:"Kərə yağı", amount:20, unit:"q"},
+      {name:"Duz, istiot", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Tavada yağı əridin.","Basturmaları hər iki tərəfini 1-2 dəq qızarın.","Üzərinə yumurtaları qırın.","Qapağı örtüb istədiyiniz bişmə dərəcəsinə gətirin.","Çörəklə isti verin."]
+  },
+  // ═══ ŞİRNİYYATLAR ═══
+  {
+    emoji:"🍮", name:"Şəkərbura", category:"Şirniyyat",
+    desc:"Novruz bayramının simvolu — fıstıq içli, naxışlı milli şirniyyat.",
+    time:"120 dəq", difficulty:"Çətin", servings:20, calories:142, protein:3, fat:6, carbs:19,
+    ingredients:[
+      {name:"Un", amount:600, unit:"q"},
+      {name:"Kərə yağı", amount:200, unit:"q"},
+      {name:"Yumurta sarısı", amount:2, unit:"ədəd"},
+      {name:"Süd", amount:120, unit:"ml"},
+      {name:"Üyüdülmüş fıstıq", amount:300, unit:"q"},
+      {name:"Şəkər (içlik)", amount:150, unit:"q"},
+      {name:"Kardamon", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Un, yağ, yumurta sarısı, süddən xəmir yoğurun, 30 dəq soyuducuda saxlayın.","Fıstıq, şəkər, kardamon qarışdırın.","Xəmiri açın, dairələr kəsin.","Ortaya içlik qoyun, yarımdairə bağlayın.","Kənarları barmaqla naxışlayın. 180°C-də 20-25 dəq bişirin."]
+  },
+  {
+    emoji:"🍯", name:"Bakı Paxlavası", category:"Şirniyyat",
+    desc:"Nazik yuxalar arasında ceviz-fıstıqlı, şərbətli klassik Bakı paxlavası.",
+    time:"150 dəq", difficulty:"Çətin", servings:24, calories:195, protein:4, fat:10, carbs:24,
+    ingredients:[
+      {name:"Xəmir yuxası (filo)", amount:500, unit:"q"},
+      {name:"Üyüdülmüş ceviz+fıstıq", amount:400, unit:"q"},
+      {name:"Şəkər (içlik)", amount:200, unit:"q"},
+      {name:"Kərə yağı (əridilmiş)", amount:200, unit:"q"},
+      {name:"Şərbət üçün şəkər", amount:400, unit:"q"},
+      {name:"Su (şərbət)", amount:300, unit:"ml"},
+      {name:"Zəfəran", amount:0.5, unit:"çay qaşığı"}
+    ],
+    steps:["Ceviz, fıstıq, şəkər, kardamon qarışdırın — içlik hazır.","Yağlanmış siniyin dibinə 3 yuxu qoyun, yağ sürtün.","Bir qat içlik, bir qat yuxu qat-qat düzün.","Romb formasında kəsin, üzərinə yağ tökün.","180°C-də 35-40 dəq bişirin.","Şəkər, su, zəfərandan şərbət bişirin, paxlava üzərinə tökün."]
+  },
+  {
+    emoji:"🌙", name:"Qoğal", category:"Şirniyyat",
+    desc:"Təndir çörəyinə oxşar, içi ədviyyəli yağlı milli şirniyyat.",
+    time:"90 dəq", difficulty:"Orta", servings:12, calories:165, protein:4, fat:7, carbs:22,
+    ingredients:[
+      {name:"Un", amount:500, unit:"q"},
+      {name:"Yoğurt", amount:150, unit:"q"},
+      {name:"Kərə yağı", amount:150, unit:"q"},
+      {name:"Çörəkyuyan tozu", amount:1, unit:"çay qaşığı"},
+      {name:"Hil (kardamon), duz", amount:1, unit:"dadına görə"},
+      {name:"Susam (üzərinə)", amount:30, unit:"q"}
+    ],
+    steps:["Un, yoğurt, yağ, çörəkyuyan tozundan xəmir yoğurun.","Xəmiri açın, üzərinə yağ sürtün, qatlayın, yenidən açın (3 dəfə).","Dairələr kəsin, kənarları dalğalı kəsin.","Üzərinə yumurta sarısı, susam sürtün.","180°C-də 25-30 dəq bişirin."]
+  },
+  {
+    emoji:"🌰", name:"Şəki Halvası", category:"Şirniyyat",
+    desc:"Şəki şəhərinin dünya şöhrətli ipəkli-cevizli halvası.",
+    time:"120 dəq", difficulty:"Çətin", servings:16, calories:210, protein:4, fat:8, carbs:32,
+    ingredients:[
+      {name:"Rice krakmal (şəkilavazı üçün)", amount:200, unit:"q"},
+      {name:"Şəkər", amount:400, unit:"q"},
+      {name:"Su", amount:300, unit:"ml"},
+      {name:"Üyüdülmüş fıstıq", amount:200, unit:"q"},
+      {name:"Cardamom, hil", amount:2, unit:"çay qaşığı"},
+      {name:"Kərə yağı", amount:80, unit:"q"}
+    ],
+    steps:["Krakmalla xəmir yoğurun, nazik yuxalar çəkin.","Şəkər, su qaynadın, şərbət hazırlayın.","Yağlı siniə yuxaları qat-qat düzün, aralarına fıstıq, ədviyyat səpin.","Üzərinə şərbət tökün.","100°C-də 60 dəq bişirin, soyuducuda dincəldin."]
+  },
+  {
+    emoji:"⭕", name:"Badambura", category:"Şirniyyat",
+    desc:"Badam içlikli, gözəl naxışlı — Novruz süfrəsinin üçlüyündən biri.",
+    time:"100 dəq", difficulty:"Çətin", servings:18, calories:148, protein:3, fat:7, carbs:18,
+    ingredients:[
+      {name:"Un", amount:500, unit:"q"},
+      {name:"Kərə yağı", amount:180, unit:"q"},
+      {name:"Yumurta sarısı", amount:2, unit:"ədəd"},
+      {name:"Süd", amount:100, unit:"ml"},
+      {name:"Üyüdülmüş badam", amount:250, unit:"q"},
+      {name:"Şəkər (içlik)", amount:120, unit:"q"},
+      {name:"Vanil", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Xəmir yoğurun, soyuducuda dincəldin.","Badam, şəkər, vanil qarışdırın.","Xəmiri açın, dairələr kəsin.","İçlik qoyun, bağlayın, kənarları naxışlayın.","180°C-də 22-25 dəq bişirin."]
+  },
+  {
+    emoji:"🍩", name:"Qurabiyə", category:"Şirniyyat",
+    desc:"Ağızda əriyən, nişastalı Azərbaycan qurabiyəsi.",
+    time:"40 dəq", difficulty:"Asan", servings:20, calories:118, protein:2, fat:7, carbs:14,
+    ingredients:[
+      {name:"Un", amount:300, unit:"q"},
+      {name:"Nişasta", amount:100, unit:"q"},
+      {name:"Kərə yağı (yumşaq)", amount:200, unit:"q"},
+      {name:"Şəkər tozu", amount:120, unit:"q"},
+      {name:"Vanil ekstraktı", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Yağ, şəkər tozunu çalın.","Un, nişasta, vanil əlavə edib yoğurun.","Kiçik toplar düzəldin, siniə düzün.","Üzərinə badam və ya fıstıq qoyun.","170°C-də 15-18 dəq bişirin."]
+  },
+  {
+    emoji:"🍬", name:"Noxud Halvası", category:"Şirniyyat",
+    desc:"Qovurulmuş noxud unundan hazırlanan ənənəvi halva.",
+    time:"30 dəq", difficulty:"Asan", servings:8, calories:245, protein:6, fat:12, carbs:30,
+    ingredients:[
+      {name:"Qovurulmuş noxud unu", amount:250, unit:"q"},
+      {name:"Kərə yağı (əridilmiş)", amount:120, unit:"q"},
+      {name:"Şəkər tozu", amount:150, unit:"q"},
+      {name:"Kardamon, hil", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Noxud ununu tavada 5 dəq quru qızarın.","Əridilmiş yağı əlavə edin, qarışdırın.","Şəkər tozu, kardamon əlavə edin.","Formaya tökün, sıxın.","Soyudun, dilimləyib verin."]
+  },
+  {
+    emoji:"🧁", name:"Əsəday (Şimal Halvası)", category:"Şirniyyat",
+    desc:"Şimalın məşhur un halvası — yağda qızardılmış una şəkər şərbəti.",
+    time:"25 dəq", difficulty:"Asan", servings:6, calories:310, protein:4, fat:15, carbs:42,
+    ingredients:[
+      {name:"Un", amount:200, unit:"q"},
+      {name:"Kərə yağı", amount:120, unit:"q"},
+      {name:"Şəkər", amount:180, unit:"q"},
+      {name:"Su", amount:200, unit:"ml"},
+      {name:"Zəfəran", amount:0.25, unit:"çay qaşığı"}
+    ],
+    steps:["Şəkər, su, zəfəranı qaynadın — şərbət hazırlayın.","Başqa qazanda yağı əridin.","Unu tökün, daim qarışdıraraq qızardın (10-12 dəq).","Üzərinə şərbəti tökün, sürətlə qarışdırın.","Forma verin, soyuducuda dincəldin."]
+  },
+  {
+    emoji:"🌀", name:"Fəsəli (Şirniyyat)", category:"Şirniyyat",
+    desc:"Yuxadan hazırlanan incə təbəqəli, kərəli Azərbaycan pastası.",
+    time:"60 dəq", difficulty:"Orta", servings:10, calories:172, protein:3, fat:8, carbs:22,
+    ingredients:[
+      {name:"Yuxu xəmiri", amount:300, unit:"q"},
+      {name:"Kərə yağı (əridilmiş)", amount:150, unit:"q"},
+      {name:"Ceviz (xırda doğranmış)", amount:150, unit:"q"},
+      {name:"Şəkər", amount:100, unit:"q"},
+      {name:"Hil, kardamon", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Yuxunu açın, kərə yağı sürtün.","Ceviz, şəkər, ədviyyat qarışdırın — içlik.","Yuxuları cevizlə qat-qat düzün (3 qat).","Romb şəklində kəsin.","180°C-də 20 dəq bişirin, şəkər şərbəti tökün."]
+  },
+  {
+    emoji:"🟤", name:"Şəkərçörəyi", category:"Şirniyyat",
+    desc:"Novruz üçüzlüyünün üçüncüsü — sadə, şəkərli, ağız yandıran.",
+    time:"50 dəq", difficulty:"Asan", servings:16, calories:125, protein:2, fat:5, carbs:18,
+    ingredients:[
+      {name:"Un", amount:400, unit:"q"},
+      {name:"Kərə yağı", amount:150, unit:"q"},
+      {name:"Şəkər", amount:150, unit:"q"},
+      {name:"Yumurta", amount:2, unit:"ədəd"},
+      {name:"Çörəkyuyan tozu", amount:1, unit:"çay qaşığı"},
+      {name:"Vanil", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Yağ, şəkər, yumurtaları çalın.","Un, çörəkyuyan tozu, vanil əlavə edin.","Yoğurun, top düzəldin, siniə düzün.","Üzərinə yumurta sarısı sürtün.","175°C-də 20-22 dəq bişirin."]
+  },
+  {
+    emoji:"🟡", name:"Gilas Mürəbbəsi", category:"Şirniyyat",
+    desc:"Dənəsiz gilas ilə hazırlanan gün kimi parlaq, şəffaf mürəbbə.",
+    time:"60 dəq", difficulty:"Asan", servings:20, calories:98, protein:0, fat:0, carbs:24,
+    ingredients:[
+      {name:"Gilas (dənəsiz)", amount:1000, unit:"q"},
+      {name:"Şəkər", amount:900, unit:"q"},
+      {name:"Su", amount:150, unit:"ml"},
+      {name:"Limon suyu", amount:2, unit:"xörək qaşığı"}
+    ],
+    steps:["Şəkər, su qaynadın, şərbət hazırlayın.","Gilas əlavə edin.","Orta atəşdə 30-35 dəq bişirin, köpüyünü alın.","Limon suyu əlavə edin.","Sterilizasiyalı banka töküb bağlayın."]
+  },
+  {
+    emoji:"🌰", name:"Qoz Mürəbbəsi", category:"Şirniyyat",
+    desc:"Yaşıl qozdan hazırlanan, qaranfilli, nadir milli ləzzət.",
+    time:"240 dəq", difficulty:"Çətin", servings:24, calories:145, protein:2, fat:8, carbs:18,
+    ingredients:[
+      {name:"Yaşıl qoz (içi bərkiməmiş)", amount:1000, unit:"q"},
+      {name:"Şəkər", amount:1200, unit:"q"},
+      {name:"Su", amount:400, unit:"ml"},
+      {name:"Qaranfil", amount:6, unit:"ədəd"},
+      {name:"Limon turşusu", amount:1, unit:"çay qaşığı"}
+    ],
+    steps:["Qozların qabığını soyun, 2 gün suda saxlayın (hər gün su dəyin).","Şəkər, su şərbəti hazırlayın.","Qozları şərbətə salın, qaranfil əlavə edin.","Alçaq atəşdə 2 saat bişirin.","Bankaya töküb qapağı bağlayın."]
+  },
+  {
+    emoji:"🍑", name:"Ərik Murabba", category:"Şirniyyat",
+    desc:"Bütöv ərikdən bişirilən, ədviyyəli Azərbaycan mürəbbəsi.",
+    time:"80 dəq", difficulty:"Orta", servings:20, calories:105, protein:0, fat:0, carbs:26,
+    ingredients:[
+      {name:"Ərik (bütöv, yetişmiş)", amount:1000, unit:"q"},
+      {name:"Şəkər", amount:1000, unit:"q"},
+      {name:"Su", amount:200, unit:"ml"},
+      {name:"Vanil, limon qabığı", amount:1, unit:"dadına görə"}
+    ],
+    steps:["Ərikləri yuyun, sapını çıxarın.","Şəkər, su qaynadın.","Ərikləri şərbətə salın, 15 dəq bişirin, 4 saat dincəldin.","Tekrar 15 dəq bişirin, dincəldin — 3 dəfə.","Bankaya töküb bağlayın."]
+  },
+  {
+    emoji:"🟠", name:"Peşmək", category:"Şirniyyat",
+    desc:"Üzüm şirəsindən çəkilmiş iplik şirniyyat — qədim Azərbaycan dadı.",
+    time:"180 dəq", difficulty:"Çətin", servings:12, calories:130, protein:1, fat:0, carbs:32,
+    ingredients:[
+      {name:"Üzüm şirəsi (doşab)", amount:800, unit:"ml"},
+      {name:"Un (qatılaşdırıcı)", amount:80, unit:"q"},
+      {name:"Ceviz (bütöv ləpə)", amount:200, unit:"q"},
+      {name:"Hil", amount:0.5, unit:"çay qaşığı"}
+    ],
+    steps:["Doşabı qızdırın, unu tədricən əlavə edin, qarışdırın.","Qatı krem qıvamına gəlincə bişirin.","Ceviz ləpələrini sapa düzün.","Doşab kütləsinə batırın, qurudun, tekrar batırın (5-6 dəfə).","Serin yerdə saxlayın."]
+  },
+  {
+    emoji:"🫧", name:"Rahat Lükum", category:"Şirniyyat",
+    desc:"Nişasta əsaslı, gülsuyu ətirlı Şərq şirniyyatı — Azərbaycan variantı.",
+    time:"60 dəq", difficulty:"Orta", servings:20, calories:88, protein:0, fat:0, carbs:22,
+    ingredients:[
+      {name:"Nişasta", amount:150, unit:"q"},
+      {name:"Şəkər", amount:400, unit:"q"},
+      {name:"Su", amount:500, unit:"ml"},
+      {name:"Gülsuyu", amount:2, unit:"xörək qaşığı"},
+      {name:"Şəkər tozu (üzərinə)", amount:80, unit:"q"}
+    ],
+    steps:["Şəkər, su qaynadın.","Nişastanı az suda həll edin, tədricən şərbətə əlavə edin.","Daim qarışdıraraq qalın kütlə alınana kimi bişirin (20-25 dəq).","Gülsuyu əlavə edin.","Yağlı qaba tökün, soyudun, kubiclərə kəsin, şəkər tozuna bulayın."]
+  }
+];
+
+const CATEGORIES = ["Hamısı","Əsas yemək","Şorba","Kabab","Dolma","Xəmir","Qəlyanaltı","Şirniyyat"];
+let activeCategory = "Hamısı";
+let currentRecipe = null;
+let currentServings = 4;
+
+// ── RENDER FILTERS ──
+function renderFilters() {
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = CATEGORIES.map(cat => `
+    <button class="filter-btn ${cat===activeCategory?'active':''}" onclick="setCategory('${cat}')">${cat}</button>
+  `).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  renderFilters();
+  renderRecipes();
+}
+
+// ── RENDER RECIPES ──
+function renderRecipes() {
+  const filtered = activeCategory === "Hamısı" ? RECIPES : RECIPES.filter(r => r.category === activeCategory);
+  document.getElementById('recipeGrid').innerHTML = filtered.map((r,i) => `
+    <div class="recipe-card" onclick="openRecipe(${RECIPES.indexOf(r)})">
+      <div class="recipe-img">
+        ${r.emoji}
+        <div class="recipe-category">${r.category}</div>
+      </div>
+      <div class="recipe-body">
+        <h3>${r.name}</h3>
+        <p>${r.desc}</p>
+        <div class="recipe-meta">
+          <div class="meta-item"><span class="meta-label">Vaxt</span><span class="meta-val">${r.time}</span></div>
+          <div class="meta-item"><span class="meta-label">Çətinlik</span><span class="meta-val">${r.difficulty}</span></div>
+          <div class="calories-badge">
+            <span class="cal-num">${r.calories}</span>
+            <span class="cal-label">kkal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── MODAL ──
+function openRecipe(i) {
+  currentRecipe = RECIPES[i];
+  currentServings = currentRecipe.servings;
+  renderModal();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderModal() {
+  const r = currentRecipe;
+  const ratio = currentServings / r.servings;
+
+  document.getElementById('modalEmoji').textContent = r.emoji;
+  document.getElementById('modalTitle').textContent = r.name;
+  document.getElementById('modalDesc').textContent = r.desc;
+  document.getElementById('servingCount').textContent = currentServings;
+
+  // Update note
+  const diff = currentServings - r.servings;
+  const noteEl = document.getElementById('servingNote');
+  if(diff === 0) noteEl.textContent = '';
+  else noteEl.textContent = diff > 0 ? `(+${diff} porsiya)` : `(${diff} porsiya)`;
+
+  // Stats (scaled per person = stays same, but total calories scale)
+  const totalCal = Math.round(r.calories * currentServings);
+  document.getElementById('modalStats').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${r.calories}</div><div class="stat-lbl">Kkal/porsiya</div></div>
+    <div class="stat-box"><div class="stat-num">${totalCal}</div><div class="stat-lbl">Ümumi kkal</div></div>
+    <div class="stat-box"><div class="stat-num">${r.protein}q</div><div class="stat-lbl">Protein</div></div>
+    <div class="stat-box"><div class="stat-num">${r.fat}q</div><div class="stat-lbl">Yağ</div></div>
+    <div class="stat-box"><div class="stat-num">${r.time}</div><div class="stat-lbl">Vaxt</div></div>
+  `;
+
+  // Ingredients (scaled)
+  document.getElementById('modalIngredients').innerHTML = r.ingredients.map(ing => {
+    let scaledAmount;
+    if(ing.unit === 'dadına görə') {
+      scaledAmount = '';
+    } else {
+      const raw = ing.amount * ratio;
+      scaledAmount = Number.isInteger(raw) ? raw : parseFloat(raw.toFixed(1));
+    }
+    return `
+      <li>
+        <span class="ing-name">${ing.name}</span>
+        <span class="ing-amount">${scaledAmount !== '' ? scaledAmount + ' ' + ing.unit : 'dadına görə'}</span>
+      </li>
+    `;
+  }).join('');
+
+  // Steps
+  document.getElementById('modalSteps').innerHTML = r.steps.map((step, idx) => `
+    <li>
+      <span class="step-num">${idx+1}</span>
+      <span class="step-text">${step}</span>
+    </li>
+  `).join('');
+}
+
+document.getElementById('servingMinus').addEventListener('click', () => {
+  if(currentServings > 1) { currentServings--; renderModal(); }
+});
+document.getElementById('servingPlus').addEventListener('click', () => {
+  if(currentServings < 50) { currentServings++; renderModal(); }
+});
+document.getElementById('modalCloseBtn').addEventListener('click', closeRecipeModal);
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if(e.target === document.getElementById('modalOverlay')) closeRecipeModal();
+});
+function closeRecipeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── AI CHAT ──
+const SYSTEM_PROMPT = `Sən "OcaqResept" saytının süni intellekt aşpazısan. Azərbaycan mətbəxini dərindən bilirsən.
+İstifadəçilər resept soruşacaq, soyuducuda olan məhsullardan nə bişirilə biləcəyini soruşacaq, kalori haqqında məlumat istəyəcək.
+Həmişə Azərbaycan dilində cavab ver. Qısa, praktiki, mehriban ol. Emojilər istifadə et. Resept soruşanda: məhsullar + qısa addımlar ver.`;
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  addMsg(msg, 'user');
+  const typingEl = addTyping();
+  document.getElementById('aiSend').disabled = true;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system: SYSTEM_PROMPT,
+        messages:[{role:'user', content:msg}]
+      })
+    });
+    const data = await res.json();
+    typingEl.remove();
+    addMsg(data.content?.[0]?.text || 'Xəta baş verdi.', 'ai');
+  } catch {
+    typingEl.remove();
+    addMsg('Bağlantı xətası.', 'ai');
+  }
+  document.getElementById('aiSend').disabled = false;
+}
+function addMsg(text, type) {
+  const c = document.getElementById('chatMessages');
+  const d = document.createElement('div');
+  d.className = `msg msg-${type}`;
+  d.innerHTML = type==='ai' ? `<div class="ai-label">🤖 OcaqResept AI</div>${text}` : text;
+  c.appendChild(d); c.scrollTop = c.scrollHeight; return d;
+}
+function addTyping() {
+  const c = document.getElementById('chatMessages');
+  const d = document.createElement('div');
+  d.className = 'msg msg-ai';
+  d.innerHTML = `<div class="ai-label">🤖 OcaqResept AI</div><div class="typing-dots"><span></span><span></span><span></span></div>`;
+  c.appendChild(d); c.scrollTop = c.scrollHeight; return d;
+}
+document.getElementById('aiInput').addEventListener('keydown', e => { if(e.key==='Enter') sendAI(); });
+document.getElementById('aiSend').addEventListener('click', sendAI);
+
+// ── INIT ──
+renderFilters();
+renderRecipes();
+</script>
+</body>
+</html>
